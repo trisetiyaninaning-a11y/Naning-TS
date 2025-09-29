@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Arrange the Words</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 30px;
+    }
+    .word-list, .drop-area {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px;
+      padding: 10px;
+      border: 2px dashed #888;
+      min-height: 60px;
+      border-radius: 10px;
+    }
+    .word {
+      padding: 10px 15px;
+      background: #f0f0f0;
+      border: 1px solid #ccc;
+      cursor: grab;
+      border-radius: 5px;
+      font-size: 18px;
+    }
+    .word.dragging {
+      opacity: 0.5;
+    }
+    #feedback {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    button {
+      margin: 10px;
+      padding: 8px 16px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+    #checkBtn { background-color: #4CAF50; color: white; }
+    #resetBtn { background-color: #f44336; color: white; }
+  </style>
+</head>
+<body>
+  <h2>Arrange the words correctly:</h2>
+  
+  <div id="wordList" class="word-list"></div>
+  <div id="dropArea" class="drop-area">Drop words here</div>
+
+  <div>
+    <button id="checkBtn">Hasil</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <div id="feedback"></div>
+
+  <script>
+    const words = ["I am", "the market", "going to"];
+    let shuffled = [];
+
+    const wordList = document.getElementById("wordList");
+    const dropArea = document.getElementById("dropArea");
+    const feedback = document.getElementById("feedback");
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function renderWords() {
+      wordList.innerHTML = "";
+      shuffled.forEach(word => {
+        const div = document.createElement("div");
+        div.className = "word";
+        div.textContent = word;
+        div.draggable = true;
+
+        div.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", word);
+          div.classList.add("dragging");
+        });
+
+        div.addEventListener("dragend", e => {
+          div.classList.remove("dragging");
+        });
+
+        wordList.appendChild(div);
+      });
+    }
+
+    dropArea.addEventListener("dragover", e => {
+      e.preventDefault();
+    });
+
+    dropArea.addEventListener("drop", e => {
+      e.preventDefault();
+      const word = e.dataTransfer.getData("text/plain");
+      if (!word) return;
+
+      // Hapus dari daftar
+      shuffled = shuffled.filter(w => w !== word);
+      renderWords();
+
+      // Tambahkan ke drop area
+      const div = document.createElement("div");
+      div.className = "word";
+      div.textContent = word;
+      dropArea.appendChild(div);
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      const answer = Array.from(dropArea.querySelectorAll(".word")).map(w => w.textContent);
+      const correct = ["I am", "the market", "going to"];
+      if (JSON.stringify(answer) === JSON.stringify(correct)) {
+        feedback.textContent = "Hebat. Jawaban anda benar!";
+        feedback.style.color = "green";
+      } else {
+        feedback.textContent = "Ulangi lagi. Jawaban anda salah!";
+        feedback.style.color = "red";
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      shuffled = shuffle([...words]);
+      renderWords();
+      dropArea.innerHTML = "Drop words here";
+      feedback.textContent = "";
+    });
+
+    // Inisialisasi awal
+    shuffled = shuffle([...words]);
+    renderWords();
+  </script>
+</body>
+</html>
